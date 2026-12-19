@@ -1,0 +1,10 @@
+# Единые переводы строк: в репозитории LF, на Windows Git сам подставит CRLF
+* text=auto
+
+# Скрипт Maven для Linux/macOS обязан быть с LF, для Windows — с CRLF
+backend/mvnw text eol=lf
+*.cmd text eol=crlf
+
+# Двоичные файлы
+*.xlsx binary
+*.png binary
