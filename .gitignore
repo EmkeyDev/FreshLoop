@@ -1,0 +1,15 @@
+# Общие правила для всего репозитория.
+# Свои правила есть ещё в backend/.gitignore и frontend/.gitignore.
+
+# Системные файлы
+.DS_Store
+Thumbs.db
+
+# IntelliJ IDEA: личные настройки и сборка
+.idea/workspace.xml
+.idea/shelf/
+out/
+
+# Локальные переменные окружения и секреты
+.env
+.env.*
