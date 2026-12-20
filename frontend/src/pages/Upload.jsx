@@ -24,7 +24,7 @@ export default function Upload() {
 
   return (
     <>
-      <Header title="Загрузка продаж" subtitle="Отчёт из Excel или кассы — модель сразу переобучится" uploadButton={false} />
+      <Header title="Загрузка продаж" uploadButton={false} />
       <div className="grid">
         <div className="stack s7">
           <label
@@ -35,8 +35,8 @@ export default function Upload() {
           >
             <input type="file" accept=".xlsx,.xls,.csv" onChange={(e) => { send(e.target.files[0]); e.target.value = '' }} />
             <span className="ic"><UploadIcon size={24} /></span>
-            <h2>{busy ? 'Загружаем…' : 'Перетащите файл сюда'}</h2>
-            <span className="small">или нажмите, чтобы выбрать · .xlsx, .xls, .csv до 10 МБ</span>
+            <h2>{busy ? 'Загружаем…' : 'Выберите или перетащите файл'}</h2>
+            <span className="small">XLSX, XLS или CSV до 10&nbsp;МБ</span>
           </label>
           {error && <div className="note bad" role="alert">{error}</div>}
           {result && <Result r={result} />}

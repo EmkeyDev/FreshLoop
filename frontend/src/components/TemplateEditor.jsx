@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api/client.js'
+import { plural } from '../utils/format.js'
 import { DownIcon, FileIcon, LockIcon, PlusIcon, TrashIcon, UpIcon } from './Icons.jsx'
 
 // Настройка столбцов шаблона: встроенные включаются/выключаются, свои добавляются и удаляются.
@@ -44,7 +45,7 @@ export default function TemplateEditor() {
   async function reset() {
     try {
       setCols(await api.resetTemplateColumns())
-      setStatus({ text: 'Вернули стандартный шаблон', bad: false })
+      setStatus({ text: 'Стандартный шаблон восстановлен', bad: false })
     } catch (e) { setStatus({ text: e.message, bad: true }) }
   }
 
@@ -54,9 +55,8 @@ export default function TemplateEditor() {
     <section className="card dark s5 tpl">
       <div className="card-head">
         <h2>Шаблон FreshLoop</h2>
-        <span className="small">{enabled} столбцов</span>
+        <span className="small">{enabled} {plural(enabled, ['столбец', 'столбца', 'столбцов'])}</span>
       </div>
-      <p className="small">Выключите лишнее, добавьте свои столбцы для заметок. Порядок — стрелками.</p>
 
       {!cols && <p className="small" style={{ marginTop: 12 }}>Загружаем…</p>}
       <ul className="cols-list">
@@ -68,7 +68,7 @@ export default function TemplateEditor() {
             </span>
             <span className="col-name">
               {c.name}
-              <small>{c.builtin ? c.hint : 'свой — FreshLoop не читает'}</small>
+              <small>{c.builtin ? c.hint : 'для заметок, не импортируется'}</small>
             </span>
             {c.required
               ? <span className="lock" title="Обязательный столбец"><LockIcon size={15} /></span>
@@ -89,7 +89,7 @@ export default function TemplateEditor() {
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 16 }}>
         <a className="pill" href={api.templateUrl}><FileIcon size={18} />Скачать шаблон</a>
         <a className="pill coral" href={api.sampleUrl}>Тестовые данные</a>
-        <button type="button" className="pill ghost-dark" onClick={reset}>Как было</button>
+        <button type="button" className="pill ghost-dark" onClick={reset}>Сбросить шаблон</button>
       </div>
     </section>
   )

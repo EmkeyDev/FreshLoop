@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { api } from '../api/client.js'
 import { money, num, currencySymbol } from '../utils/format.js'
 import Header from '../components/Header.jsx'
+import ProductPhoto from '../components/ProductPhoto.jsx'
 import SegBar from '../components/SegBar.jsx'
 import CountUp from '../components/CountUp.jsx'
 
@@ -19,7 +20,7 @@ export default function Analytics() {
 
   const periodSwitch = (
     <div className="seg" style={{ width: 240 }} role="group" aria-label="Период">
-      {PERIODS.map((d) => <button key={d} type="button" className={d === days ? 'on' : ''} onClick={() => setDays(d)}>{d} дней</button>)}
+      {PERIODS.map((d) => <button key={d} type="button" className={d === days ? 'on' : ''} aria-pressed={d === days} onClick={() => setDays(d)}>{d} дней</button>)}
     </div>
   )
   const header = (sub) => <Header title="Аналитика" subtitle={sub}>{periodSwitch}</Header>
@@ -51,14 +52,14 @@ export default function Analytics() {
             <b><CountUp value={value} format={format} /></b>
             {ch != null && (
               <span className={`delta ${ch === 0 ? 'mute' : (ch < 0) === lowerIsBetter ? 'good' : 'bad'}`}>
-                {ch > 0 ? '+' : ''}{ch}% к прошлому периоду
+                {ch > 0 ? '+' : ''}{ch}%
               </span>
             )}
           </section>
         ))}
 
         <section className="card dark s7">
-          <div className="card-head"><h2>Потери на остатках по неделям</h2><span className="small">{currencySymbol()}, по себестоимости</span></div>
+          <div className="card-head"><h2>Потери по неделям</h2><span className="small">{currencySymbol()}, по себестоимости</span></div>
           <div className="bars">
             {s.weeks.map((w, i) => (
               <div key={w.start}>{num(w.wasteCost / 1000)}к<i className={w.wasteCost === maxW ? 'hot' : ''} style={{ height: `${(w.wasteCost / maxW) * 80}%`, '--i': i }} /></div>
@@ -68,7 +69,7 @@ export default function Analytics() {
         </section>
 
         <section className="card sand s5">
-          <div className="card-head"><h2>Продажи по дням недели</h2><span className="small" style={{ color: '#5c554b' }}>шт. в день</span></div>
+          <div className="card-head"><h2>Продажи по дням недели</h2><span className="small">шт. в день</span></div>
           <div className="bars">
             {s.avgSoldByWeekday.map((v, i) => (
               <div key={i} style={{ color: '#5c554b' }}>{num(v)}<i className={i === peak ? 'sun' : ''} style={{ height: `${(v / maxD) * 80}%`, background: i === peak ? undefined : '#f1ebe1', '--i': i }} /></div>
@@ -78,11 +79,11 @@ export default function Analytics() {
         </section>
 
         <section className="card s8">
-          <div className="card-head"><h2>Что продаётся лучше</h2><span className="small">продано · доля остатков</span></div>
+          <div className="card-head"><h2>Продажи по товарам</h2></div>
           <div className="rows">
-            {s.products.map((x, n) => (
-              <div className="item" key={x.product}>
-                <span className={`avatar ${['yellow', 'coral', 'dark', ''][n % 4]}`}>{x.product[0]}</span>
+            {s.products.map((x) => (
+              <div className="item product-row" key={x.product}>
+                <ProductPhoto name={x.product} />
                 <div><div className="name">{x.product}</div><div className="small">выручка {money(x.revenue)}</div></div>
                 <div className="meta">
                   <SegBar value={x.leftover} total={x.sold + x.leftover} segments={14} />
@@ -99,7 +100,7 @@ export default function Analytics() {
           <p className="small">за всё время</p>
           <div className="rows" style={{ marginTop: 14 }}>
             <div className="item" style={{ gridTemplateColumns: 'minmax(0,1fr) auto' }}><span className="name">Забронировано</span><span className="big">{s.bags.booked}</span></div>
-            <div className="item" style={{ gridTemplateColumns: 'minmax(0,1fr) auto' }}><span className="name">Доход кафе</span><span className="big">{money(s.bags.cafeIncome)}</span></div>
+            <div className="item" style={{ gridTemplateColumns: 'minmax(0,1fr) auto' }}><span className="name">Ожидаемый доход кафе</span><span className="big">{money(s.bags.cafeIncome)}</span></div>
             <div className="item" style={{ gridTemplateColumns: 'minmax(0,1fr) auto' }}><span className="name">Комиссия FreshLoop</span><span className="big">{money(s.bags.commission)}</span></div>
           </div>
         </section>

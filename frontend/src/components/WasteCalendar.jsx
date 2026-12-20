@@ -19,12 +19,12 @@ export default function WasteCalendar({ days }) {
     return d
   })
 
-  const month = last.toLocaleDateString('ru-RU', { month: 'long' })
+  const range = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'short' }).formatRange(start, last)
   return (
     <>
       <div className="card-head">
         <h2>Остатки по дням</h2>
-        <span className="small">до {last.getDate()} {last.toLocaleDateString('ru-RU', { month: 'short' }).replace('.', '')} · {month}</span>
+        <span className="small">{range}</span>
       </div>
       <div className="cal">
         {DOW.map((d) => <span key={d} className="dow">{d}</span>)}
@@ -37,9 +37,9 @@ export default function WasteCalendar({ days }) {
         })}
       </div>
       <div className="cal-legend">
-        <span><i style={{ background: 'var(--yellow)' }} />остатков меньше {LOW * 100}%</span>
-        <span><i style={{ background: '#3a3732' }} />норма</span>
-        <span><i style={{ background: 'var(--coral)' }} />больше {HIGH * 100}% — перепекли</span>
+        <span><i style={{ background: 'var(--yellow)' }} />менее {LOW * 100}%</span>
+        <span><i style={{ background: '#3a3732' }} />{LOW * 100}–{HIGH * 100}%</span>
+        <span><i style={{ background: 'var(--coral)' }} />более {HIGH * 100}%</span>
       </div>
     </>
   )

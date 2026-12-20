@@ -12,10 +12,10 @@ import { BagIcon, ChartIcon, ClipboardIcon, GearIcon, HomeIcon, Logo, UploadIcon
 
 const PAGES = [
   { id: 'forecast', title: 'Прогноз', Icon: HomeIcon, Page: Forecast },
-  { id: 'shift', title: 'Отчёт за смену', Icon: ClipboardIcon, Page: Shift },
+  { id: 'shift', title: 'Отчёт за смену', short: 'Смена', Icon: ClipboardIcon, Page: Shift },
   { id: 'analytics', title: 'Аналитика', Icon: ChartIcon, Page: Analytics },
-  { id: 'bags', title: 'Сюрприз-пакеты', Icon: BagIcon, Page: Bags },
-  { id: 'upload', title: 'Загрузка продаж', Icon: UploadIcon, Page: Upload },
+  { id: 'bags', title: 'Сюрприз-пакеты', short: 'Пакеты', Icon: BagIcon, Page: Bags },
+  { id: 'upload', title: 'Загрузка продаж', short: 'Загрузка', Icon: UploadIcon, Page: Upload },
   { id: 'settings', title: 'Настройки', Icon: GearIcon, Page: Settings },
 ]
 
@@ -34,7 +34,10 @@ export default function App() {
   const ctx = useMemo(() => ({ settings: settings ?? DEFAULT_SETTINGS, setSettings }), [settings])
 
   useEffect(() => {
-    const onHash = () => setPage(current())
+    const onHash = () => {
+      setPage(current())
+      window.scrollTo(0, 0)
+    }
     addEventListener('hashchange', onHash)
     return () => removeEventListener('hashchange', onHash)
   }, [])
@@ -49,16 +52,19 @@ export default function App() {
           <span>FreshLoop</span>
         </a>
         <nav aria-label="Разделы">
-          {PAGES.map(({ id, title, Icon }) => (
-            <a key={id} href={`#${id}`} className={id === page.id ? 'on' : ''} title={title} aria-label={title}>
+          {PAGES.map(({ id, title, short, Icon }) => (
+            <a key={id} href={`#${id}`} aria-current={id === page.id ? 'page' : undefined} title={title} aria-label={title}>
               <Icon />
+              <span>{short ?? title}</span>
             </a>
           ))}
         </nav>
-        <a href="#settings" className="cafe" title={`Кафе «${ctx.settings.cafeName}» · ${ctx.settings.cityName}`}>{ctx.settings.cafeName[0]}</a>
+        <a href="#settings" className="cafe" aria-label="Настройки кафе" title={`Кафе «${ctx.settings.cafeName}» · ${ctx.settings.cityName}`}>
+          <GearIcon />
+        </a>
       </aside>
       <main className="content">
-        {settings ? <Page key={page.id} /> : <p className="small">Загружаем…</p>}
+        {settings ? <Page key={page.id} /> : <p className="small" role="status">Загружаем…</p>}
       </main>
     </div>
     </SettingsContext.Provider>

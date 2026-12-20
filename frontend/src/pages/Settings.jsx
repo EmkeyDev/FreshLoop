@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api/client.js'
-import { money } from '../utils/format.js'
 import Header from '../components/Header.jsx'
 import { CloudIcon, PinIcon, RainIcon, SunIcon } from '../components/Icons.jsx'
 import { useSettings } from '../settings.js'
@@ -23,7 +22,6 @@ export default function Settings() {
     api.settingsOptions().then(setOptions).catch((e) => setStatus({ text: e.message, bad: true }))
   }, [])
 
-  // Погода сейчас — показывает, что автоматическая погода работает для выбранного города
   useEffect(() => {
     let alive = true
     api.weather().then((w) => alive && setWeather(w)).catch(() => alive && setWeather(null))
@@ -68,16 +66,16 @@ export default function Settings() {
 
   return (
     <>
-      <Header title="Настройки" subtitle="Кафе, город и валюта — от них зависят прогноз, праздники и цены" uploadButton={false} />
+      <Header title="Настройки" uploadButton={false} />
       <form className="grid" onSubmit={save}>
         <section className="card s6">
           <h2>Кафе</h2>
-          <label htmlFor="cafe-name">Название — так кафе видят покупатели сюрприз-пакетов</label>
+          <label htmlFor="cafe-name">Название</label>
           <input id="cafe-name" value={form.cafeName} maxLength={60} required onChange={(e) => setForm({ ...form, cafeName: e.target.value })} />
 
           <h2 style={{ marginTop: 26 }}>Регион</h2>
           <label>Страна</label>
-          <div className="seg">
+          <div className="seg country-options">
             {options?.countries.map((c) => (
               <button key={c.code} type="button" className={c.code === country ? 'on' : ''} aria-pressed={c.code === country} onClick={() => pickCountry(c.code)}>{c.name}</button>
             ))}
@@ -86,17 +84,12 @@ export default function Settings() {
           <select id="city" value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })}>
             {cities.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
-          <p className="small" style={{ marginTop: 10 }}>
-            По городу берём часовой пояс («сегодня» и «завтра» по местному времени), погоду и праздники страны.
-            Орозо айт и Курман айт пока отмечайте вручную на странице прогноза.
-          </p>
         </section>
 
         <div className="s6 stack">
           <section className="card dark">
-            <h2>Валюта</h2>
-            <label htmlFor="currency">Все цены и суммы показываются в ней</label>
-            <select id="currency" className="dark-input" value={form.currency} onChange={(e) => { setForm({ ...form, currency: e.target.value }); setRate('') }}>
+            <h2 id="currency-title">Валюта</h2>
+            <select id="currency" aria-labelledby="currency-title" className="dark-input" style={{ marginTop: 14 }} value={form.currency} onChange={(e) => { setForm({ ...form, currency: e.target.value }); setRate('') }}>
               {options?.currencies.map((c) => <option key={c.code} value={c.code}>{c.name} ({c.symbol})</option>)}
             </select>
             {currencyChanged && options && (
@@ -123,19 +116,18 @@ export default function Settings() {
 
           <section className="card">
             <div className="card-head">
-              <h2>Погода сама</h2>
+              <h2>Автоматическая погода</h2>
               <button type="button" role="switch" aria-checked={form.autoWeather} aria-label="Автоматическая погода"
                 className={`switch light${form.autoWeather ? ' on' : ''}`} onClick={() => setForm({ ...form, autoWeather: !form.autoWeather })}><i /></button>
             </div>
             <p className="small">
-              Погоду и температуру подставляем в отчёт за смену и прогноз сами — по данным Open-Meteo для вашего города.
-              Туда уходят только координаты города, данные кафе — нет.
+              Для прогноза и отчёта за смену. Open-Meteo получает только координаты города.
             </p>
             <div className="weather-now">
               <PinIcon size={18} />
               {weather === undefined && <span>Проверяем погоду…</span>}
-              {weather === null && <span>{settings.autoWeather ? 'Сервис погоды сейчас недоступен — можно вводить вручную' : 'Выключено — погоду вводите вручную'}</span>}
-              {weather && <span>{weather.city}, сейчас <b>{weather.temperature > 0 ? '+' : ''}{weather.temperature}°</b>{WIcon && <><WIcon size={18} /> {WEATHER_LABEL[weather.weather]}</>}</span>}
+              {weather === null && <span>{settings.autoWeather ? 'Данные недоступны. Укажите погоду вручную.' : 'Ручной ввод'}</span>}
+              {weather && <span>{weather.city}, сегодня <b>{weather.temperature > 0 ? '+' : ''}{weather.temperature}°</b>{WIcon && <><WIcon size={18} /> {WEATHER_LABEL[weather.weather]}</>}</span>}
             </div>
           </section>
         </div>
@@ -143,7 +135,6 @@ export default function Settings() {
         <div className="s12 save-bar">
           <button className="pill dark" type="submit" disabled={busy || !changed || !form.cafeName.trim()}>{busy ? 'Сохраняем…' : 'Сохранить'}</button>
           {status.text && <span className={`small status${status.bad ? ' bad' : ''}`} role="status">{status.text}</span>}
-          {!changed && !status.text && <span className="small">Пример цены: {money(settings.bagPriceHint)} — так выглядят суммы сейчас</span>}
         </div>
       </form>
     </>

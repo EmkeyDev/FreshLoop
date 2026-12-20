@@ -3,11 +3,11 @@ import { api } from '../api/client.js'
 import { currencySymbol, money, num, plural } from '../utils/format.js'
 import { useSettings } from '../settings.js'
 import Header from '../components/Header.jsx'
+import ProductPhoto from '../components/ProductPhoto.jsx'
 import CountUp from '../components/CountUp.jsx'
 import { CheckIcon, CloudIcon, PlusIcon, RainIcon, SunIcon } from '../components/Icons.jsx'
 
 const WEATHER = [['SUN', 'Солнце', SunIcon], ['CLOUD', 'Облачно', CloudIcon], ['RAIN', 'Дождь', RainIcon]]
-const AVATAR = ['yellow', 'coral', 'dark', '']
 
 // Сегодня по местному времени в формате 2026-12-19
 const isoDay = (d = new Date()) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10)
@@ -126,7 +126,7 @@ export default function Shift() {
 
   return (
     <>
-      <Header title="Отчёт за смену" subtitle={`Итоги дня — ${longDay(date)}`} uploadButton={false}>
+      <Header title="Отчёт за смену" subtitle={longDay(date)} uploadButton={false}>
         <input type="date" aria-label="Дата смены" value={date} max={today} onChange={(e) => e.target.value && changeDate(e.target.value)} style={{ width: 170 }} />
       </Header>
 
@@ -134,13 +134,13 @@ export default function Shift() {
         <section className="card sand done">
           <span className="done-ic"><CheckIcon size={26} /></span>
           <div>
-            <h2>Отчёт сохранён. Прогноз на завтра уже пересчитан.</h2>
+            <h2>Отчёт сохранён</h2>
             <p className="small">
               {result.products} {plural(result.products, ['товар', 'товара', 'товаров'])}, продано {num(result.sold)} шт.
-              {result.leftover > 0 ? `, осталось ${num(result.leftover)} шт. на ${money(result.leftoverValue)}` : ', остатков нет — отличная смена'}
+              {result.leftover > 0 ? `, осталось ${num(result.leftover)} шт. на ${money(result.leftoverValue)}` : ', остатков нет'}
             </p>
             {offer && date === today && !bag && (
-              <p className="small">В пакетах: {offer.contents}. Ценность пакета {money(offer.foodValue)}, покупателю — {money(offer.price)}.</p>
+              <p className="small">{offer.contents}. Стоимость продуктов в пакете — {money(offer.foodValue)}.</p>
             )}
           </div>
           <div className="done-actions">
@@ -149,7 +149,7 @@ export default function Shift() {
                 Выставить {offer.quantity} {plural(offer.quantity, ['сюрприз-пакет', 'сюрприз-пакета', 'сюрприз-пакетов'])} по {money(offer.price)}
               </button>
             )}
-            {bag && <a className="pill coral" href="#bags">Пакеты выставлены — открыть</a>}
+            {bag && <a className="pill coral" href="#bags">Открыть пакеты</a>}
             <a className="pill dark" href="#forecast">Прогноз на завтра</a>
             <button className="pill ghost" type="button" onClick={() => { setResult(null); setBag(null); setVersion((v) => v + 1) }}>Исправить отчёт</button>
           </div>
@@ -163,25 +163,25 @@ export default function Shift() {
         <form className="grid" onSubmit={submit}>
           <section className="card s8">
             <div className="card-head">
-              <h2>Что было за смену</h2>
-              <span className="small">{report.submitted ? 'Отчёт уже отправлялся — можно исправить' : 'Пустые строки — товар не готовили'}</span>
+              <h2>Товары</h2>
+              <span className="small">{report.submitted ? 'Редактирование отчёта' : 'Заполните только то, что готовили'}</span>
             </div>
             <div className="shift-head" aria-hidden="true"><span /><span /><span>Испекли</span><span>Продали</span><span>Осталось</span></div>
             <div className="rows">
-              {report.lines.map((l, i) => {
+              {report.lines.map((l) => {
                 const r = form.rows[l.productId] ?? { baked: '', sold: '', wasted: '' }
                 const auto = r.baked !== '' && r.sold !== '' ? Math.max(0, r.baked - r.sold) : ''
                 return (
-                  <div className="item shift-row" key={l.productId} style={{ animationDelay: `${i * 50}ms` }}>
-                    <span className={`avatar ${AVATAR[i % AVATAR.length]}`}>{l.product[0]}</span>
+                  <div className="item shift-row" key={l.productId}>
+                    <ProductPhoto name={l.product} />
                     <div>
                       <div className="name">{l.product}</div>
                       <div className="meta">
-                        {l.advised != null && <span>модель советовала {l.advised}</span>}
+                        {l.advised != null && <span>Прогноз {l.advised} шт.</span>}
                         {l.price != null && <span>{money(l.price)}</span>}
                       </div>
                     </div>
-                    <input type="number" min="0" max="10000" inputMode="numeric" aria-label={`${l.product}: испекли`} value={r.baked} placeholder={l.advised ?? ''} onChange={setRow(l.productId, 'baked')} />
+                    <input type="number" min="0" max="10000" inputMode="numeric" aria-label={`${l.product}: испекли`} value={r.baked} onChange={setRow(l.productId, 'baked')} />
                     <input type="number" min="0" max="10000" inputMode="numeric" aria-label={`${l.product}: продали`} value={r.sold} onChange={setRow(l.productId, 'sold')} required={r.baked !== '' || r.wasted !== ''} />
                     <input type="number" min="0" max="10000" inputMode="numeric" aria-label={`${l.product}: осталось`} value={r.wasted} placeholder={auto === '' ? '' : String(auto)} title="Пусто — посчитаем как испекли − продали" onChange={setRow(l.productId, 'wasted')} />
                   </div>
@@ -190,7 +190,7 @@ export default function Shift() {
             </div>
 
             <div className="add-product">
-              <input aria-label="Новый товар" placeholder="Нет в списке? Новый товар" maxLength={120} value={newProduct.name} onChange={(e) => setNewProduct({ ...newProduct, name: e.target.value })} />
+              <input aria-label="Новый товар" placeholder="Новый товар" maxLength={120} value={newProduct.name} onChange={(e) => setNewProduct({ ...newProduct, name: e.target.value })} />
               <input aria-label={`Цена нового товара, ${currencySymbol()}`} type="number" min="0" placeholder={`Цена, ${currencySymbol()}`} value={newProduct.price} onChange={(e) => setNewProduct({ ...newProduct, price: e.target.value })} />
               <button type="button" className="pill ghost" disabled={!newProduct.name.trim()} onClick={addProduct}><PlusIcon size={16} />Добавить</button>
             </div>
@@ -207,7 +207,7 @@ export default function Shift() {
               ))}
             </div>
             {report.weatherSource === 'auto' && form.weather === (report.weather ?? '') && String(form.temperature) === String(report.temperature ?? '') && (
-              <p className="small auto-note">Подставлено само из погоды ({report.city}). Можно поправить.</p>
+              <p className="small auto-note">По данным Open-Meteo, {report.city}</p>
             )}
             <label htmlFor="shift-temp">Температура, °C</label>
             <input id="shift-temp" type="number" min="-50" max="50" value={form.temperature} placeholder="например −5" onChange={(e) => setForm({ ...form, temperature: e.target.value })} />
@@ -222,7 +222,7 @@ export default function Shift() {
               {busy ? 'Отправляем…' : report.submitted ? 'Сохранить исправления' : 'Отправить отчёт'}
             </button>
             <p className="small" style={{ marginTop: 10, color: '#a39d93' }}>
-              {totals.filled === 0 ? 'Впишите, сколько продали, хотя бы по одному товару.' : `Заполнено товаров: ${totals.filled} из ${report.lines.length}. Черновик сохраняется сам.`}
+              {totals.filled === 0 ? 'Укажите продажи хотя бы одного товара.' : `Заполнено ${totals.filled} из ${report.lines.length}. Черновик сохранён.`}
             </p>
           </section>
         </form>
